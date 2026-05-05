@@ -47,7 +47,11 @@ export async function POST(req) {
     });
 
     // 5. Generate QR Code
-    const quizUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/quiz/${code}`;
+    const protocol = req.headers.get('x-forwarded-proto') || 'http';
+    const host = req.headers.get('host');
+    const origin = process.env.NEXT_PUBLIC_BASE_URL || `${protocol}://${host}`;
+    
+    const quizUrl = `${origin}/quiz/${code}`;
     const qrCodeImage = await QRCode.toDataURL(quizUrl);
 
     return Response.json({ 
